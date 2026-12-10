@@ -161,9 +161,9 @@ def site_dogrula(hedef_kok):
     for etiket in adresler:
         adres = urlsplit(etiket.text or "")
         yol = unquote(adres.path)
-        if adres.scheme != "https" or adres.netloc != "cisey.github.io" or not yol.startswith("/LocalRadar/"):
+        if adres.scheme != "https" or adres.netloc != "cisey.github.io" or not yol.startswith("/lezzet-atlasi/"):
             raise RuntimeError(f"Sitemap adresi geçersiz: {etiket.text}")
-        hedef = kok / (yol.removeprefix("/LocalRadar/") or "index.html")
+        hedef = kok / (yol.removeprefix("/lezzet-atlasi/") or "index.html")
         if not hedef.resolve().is_relative_to(kok.resolve()) or not hedef.is_file():
             raise RuntimeError(f"Sitemap hedefi bulunamadı: {etiket.text}")
 
@@ -262,6 +262,18 @@ def site_derle(cikti_klasoru=None, is_parcacigi=4):
     for b in BAGIMLI_BETIKLER:
         ad, sure, satir = _betik_calistir(b)
         print(f"   -> {ad:18s} ({sure:4.1f} sn): {satir[:80]}")
+
+    # Statik kaynak sayfalardaki eski proje adreslerini yayin adresine tasi.
+    for ad in YAYIN_KOK_DOSYALAR:
+        if not ad.endswith(".html"):
+            continue
+        yol = Path(REPO_KOK) / ad
+        onceki = yol.read_text(encoding="utf-8")
+        guncel = onceki.replace("/LocalRadar/", "/lezzet-atlasi/").replace(
+            "github.com/cisey/LocalRadar", "github.com/cisey/lezzet-atlasi"
+        )
+        if guncel != onceki:
+            yol.write_text(guncel, encoding="utf-8")
 
     print("=== [4/5] SEO etiketleri, JSON-LD, sitemap.xml ve robots.txt uretiliyor ===")
     ad, sure, satir = _betik_calistir("seo_ekle.py")

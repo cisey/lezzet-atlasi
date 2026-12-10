@@ -1,9 +1,9 @@
 """SEO etiketleri + sitemap.xml + robots.txt uretir. Tekrar calistirilabilir (isaretli blogu gunceller).
 Kullanim: LocalRadar klasorunde  python seo_ekle.py   (rehberleri yeniden urettikten sonra da calistir)"""
 import re,glob,os,html
-BASE='https://cisey.github.io/LocalRadar/'
+BASE='https://cisey.github.io/lezzet-atlasi/'
 OZEL={'index.html':'Türkiye\'nin yeme-içme rehberi: 81 il, 600+ ilçede Google puanı ve yorum sayısına göre en iyi restoran, kafe ve lokantalar.',
-'kesfet.html':'Lezzet Atlası\'ın tüm keşif sayfaları: gizli cevherler, imza lezzetler, yürünebilir kümeler, yol üstü molalar ve daha fazlası.',
+'kesfet.html':'Lezzet Atlası\'nın tüm keşif sayfaları: gizli cevherler, imza lezzetler, yürünebilir kümeler, yol üstü molalar ve daha fazlası.',
 'ara.html':'Türkiye genelinde mekan, yemek ve ilçe ara; puana ve yoruma göre sırala.',
 'yakinimda.html':'Bulunduğun yere en yakın yüksek puanlı restoran, kafe ve lokantalar.',
 'yol.html':'Yolculukta güzergah üstündeki en iyi lezzet duraklarını bul.',
@@ -54,7 +54,7 @@ def uygula(fn,url,desc,ld_ad=None):
     h=sri_ekle(h)
     if '/*temaSenkron*/' not in h and re.search(r"getItem\('tema'\)",h) and '</body>' in h:
         k=h.rfind('</body>');h=h[:k]+TEMA_JS+h[k:]
-    h=GA.sub('',h).replace('<script src="/LocalRadar/cerez.js"></script>','')
+    h=GA.sub('',h).replace('<script src="/lezzet-atlasi/cerez.js"></script>','')
     m=re.search(r'<title>([^<]*)</title>',h)
     if not m:return False
     title=html.unescape(m.group(1))
