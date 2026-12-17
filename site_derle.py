@@ -193,6 +193,41 @@ def _yayin_hedefi(klasor):
     return hedef
 
 
+def _proje_alt_bilgisi(hedef):
+    """Yayın paketindeki ana sayfalara ve üretilen rehberlere aynı bağlantıları koy."""
+    projeler = "https://cisey.github.io/"
+    depo = "https://github.com/cisey/lezzet-atlasi"
+    for yol in hedef.rglob("*.html"):
+        onceki = yol.read_text(encoding="utf-8")
+        if "data-atlas-footer-links" in onceki:
+            continue
+        # Varsa sayfanın kendi footer alanını koru ve eksik bağlantıları oraya ekle.
+        govde_sonu = onceki.lower().rfind("</body>")
+        if govde_sonu < 0:
+            continue
+        footer_sonu = onceki.lower().rfind("</footer>", 0, govde_sonu)
+        footer_basi = onceki.lower().rfind("<footer", 0, footer_sonu) if footer_sonu >= 0 else -1
+        footer = onceki[footer_basi:footer_sonu] if footer_basi >= 0 else ""
+        baglantilar = []
+        for adres, etiket in ((projeler, "Tüm projeler"), (depo, "GitHub")):
+            if f'href="{adres}"' not in footer and f"href='{adres}'" not in footer:
+                baglantilar.append(
+                    f'<a href="{adres}" style="color:inherit;text-decoration:underline;text-underline-offset:.15em">{etiket}</a>'
+                )
+        if not baglantilar:
+            continue
+        ayirac = ' <span aria-hidden="true">·</span> '
+        satir = (
+            '<p data-atlas-footer-links style="margin:.65rem 0 0;padding:0 12px .35rem;'
+            'line-height:1.6;text-align:center;font-size:.82rem">'
+            + ayirac.join(baglantilar) + "</p>"
+        )
+        nokta = footer_sonu if footer_basi >= 0 else govde_sonu
+        if footer_basi < 0:
+            satir = "<footer>" + satir + "</footer>"
+        yol.write_text(onceki[:nokta] + "\n" + satir + "\n" + onceki[nokta:], encoding="utf-8")
+
+
 def _paketle(hedef):
     hedef.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".localradar-", dir=hedef.parent) as gecici:
@@ -213,6 +248,7 @@ def _paketle(hedef):
                     shutil.copy2(Path(REPO_KOK) / dosya, paket / dosya)
             else:
                 shutil.copytree(Path(REPO_KOK) / ad, paket / ad)
+        _proje_alt_bilgisi(paket)
         (paket / ".nojekyll").touch()
         (paket / PAKET_ISARETI).write_text(PAKET_KIMLIGI, encoding="utf-8")
         sayilar = site_dogrula(paket)
