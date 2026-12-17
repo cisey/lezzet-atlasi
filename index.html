@@ -153,13 +153,38 @@ a.il-a{display:flex;justify-content:space-between;align-items:center;text-decora
   #rehberListesi > .state-msg, #rehberListesi > details.il[open] { grid-column: 1 / -1; }
   #rehberListesi > details.il, #rehberListesi > .il-m, #rehberListesi > a.il-a { margin-bottom: 0; }
 }
+
+html[data-layout=mobile] .container{max-width:580px;padding:16px 16px 24px}
+html[data-layout=mobile] #rehberListesi{display:block}
+html[data-layout=mobile] #rehberListesi > details.il,html[data-layout=mobile] #rehberListesi > .il-m,html[data-layout=mobile] #rehberListesi > a.il-a{margin-bottom:8px}
+html[data-layout=desktop] .container{max-width:1400px;min-width:960px;padding:24px 32px 40px}
+html[data-layout=desktop] .top{margin-bottom:12px}
+html[data-layout=desktop] .izgara.g3{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-layout=desktop] .mini{min-height:92px}
+html[data-layout=desktop] .harita-btn{max-width:none}
+html[data-layout=desktop] .search-wrap{padding:12px 0}
+html[data-layout=desktop] #rehberListesi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start}
+html[data-layout=desktop] #rehberListesi>details.il[open]{grid-column:span 1}
+html[data-layout=desktop] #rehberListesi>.state-msg{grid-column:1/-1}
+html[data-layout=desktop] #rehberListesi>details.il,html[data-layout=desktop] #rehberListesi>.il-m,html[data-layout=desktop] #rehberListesi>a.il-a{margin:0}
+.layout-switch{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:12px}
+.layout-switch button{font:inherit;color:var(--text-main);background:var(--card-bg);border:1px solid var(--card-border);border-radius:8px;padding:7px 12px;cursor:pointer}
+.layout-switch button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
 </style>
 <script>/*temaPaketi*/try{var _t=localStorage.getItem('tema');if(_t==='dark'||_t==='light')document.documentElement.dataset.tema=_t;}catch(e){}</script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="ikon-192.png">
 <meta name="theme-color" content="#0b0f17">
 <meta name="apple-mobile-web-app-capable" content="yes">
-</head>
+<script>
+(function(){
+const key='lezzet-atlasi-layout-v1',mq=matchMedia('(min-width:860px)');let choice='auto';
+try{const v=localStorage.getItem(key);if(v==='mobile'||v==='desktop')choice=v}catch(e){}
+function apply(){const mode=choice==='auto'?(mq.matches?'desktop':'mobile'):choice;document.documentElement.dataset.layout=mode;document.querySelector('meta[name=viewport]').content=mode==='desktop'&&choice==='desktop'&&screen.width<860?'width=1100':'width=device-width, initial-scale=1, viewport-fit=cover';document.querySelectorAll('.layout-switch button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.choice===mode)))}
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.layout-switch button').forEach(b=>b.addEventListener('click',()=>{choice=b.dataset.choice;try{localStorage.setItem(key,choice)}catch(e){}apply()}));apply()});
+mq.addEventListener('change',()=>{if(choice==='auto')apply()});apply();
+})();
+</script></head>
 <body>
   <div class="container">
     <div class="top">
@@ -198,7 +223,7 @@ a.il-a{display:flex;justify-content:space-between;align-items:center;text-decora
       <a href="gizlilik.html" style="color:var(--text-muted)">Gizlilik</a><br>
       <a href="https://github.com/cisey/LocalRadar" target="_blank" rel="noopener" style="color:var(--text-muted)">Rehberler (GitHub)</a> · 
       <a href="https://github.com/cisey/local-radar" target="_blank" rel="noopener" style="color:var(--text-muted)">Program kodu (GitHub)</a><br>
-      Veriler Google Haritalar'dan alınmıştır ve değişebilir.
+      Veriler Google Haritalar'dan alınmıştır ve değişebilir.<div class="layout-switch" role="group" aria-label="Görünüm"><span>Görünüm</span><button type="button" data-choice="mobile" aria-pressed="false">Mobil</button><button type="button" data-choice="desktop" aria-pressed="false">Masaüstü</button></div>
     </footer>
   </div>
 
